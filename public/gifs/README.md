@@ -1,6 +1,6 @@
 # GIF pack
 
-The animated stickers used by the **Stickers** window are **not** included in this
+The animated stickers shown in the **caomao (草猫猫)** window are **not** included in this
 repository (third-party artwork + 32 MB of binaries).
 
 To enable them locally, drop your own `.gif` files here as `gif01.gif` … `gif17.gif`,
@@ -14,5 +14,5 @@ export const GIFS = [
 ];
 ```
 
-The window auto-rotates through the list every 7 seconds and also supports
-manual switching.
+The window rotates through the list every 7 seconds, and you can click the image to
+switch manually or hit the corner button to pause.

@@ -7,7 +7,6 @@ import RocketLaunchOutlined from '@mui/icons-material/RocketLaunchOutlined'
 import BuildOutlined from '@mui/icons-material/BuildOutlined'
 import MemoryOutlined from '@mui/icons-material/MemoryOutlined'
 import PetsOutlined from '@mui/icons-material/PetsOutlined'
-import GifBoxOutlined from '@mui/icons-material/GifBoxOutlined'
 import AppsOutlined from '@mui/icons-material/AppsOutlined'
 
 /* Material Design 官方线性图标 + 语义色渐变底（统一风格） */
@@ -20,7 +19,6 @@ const TINT = {
   skills:  ['#ff9188', '#e04038'],
   sys:     ['#93a7b1', '#526c78'],
   caomao:  ['#ffabcc', '#e5619b'],
-  gifs:    ['#84dbf9', '#0b8bc9'],
 }
 
 const GLYPH = {
@@ -31,7 +29,6 @@ const GLYPH = {
   skills:  BuildOutlined,
   sys:     MemoryOutlined,
   caomao:  PetsOutlined,
-  gifs:    GifBoxOutlined,
 }
 
 /** 统一 app 图标：渐变圆角底 + 白色 MD3 线性图标 */

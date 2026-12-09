@@ -30,12 +30,11 @@ const useLive = () => useContext(LiveCtx)
 const WINDOWS = [
   { id: 'about',   title: '关于我',       icon: '👤', x: 0.04, y: 0.04, w: 0.34, h: 0.64, z: 26 }, // 焦点：左上大窗，最前
   { id: 'files',   title: '文件管理器',   icon: '📁', x: 0.40, y: 0.05, w: 0.44, h: 0.61, z: 22 }, // 主体：右侧，与 about 留缝
-  { id: 'coolapk', title: '酷安',         icon: '💚', x: 0.62, y: 0.58, w: 0.36, h: 0.40, z: 24 }, // 右下，完整露出
+  { id: 'coolapk', title: '酷安',         icon: '💚', x: 0.62, y: 0.62, w: 0.36, h: 0.36, z: 24 }, // 右下
   { id: 'dev',     title: '作品',         icon: '🚀', x: 0.06, y: 0.70, w: 0.30, h: 0.26, z: 25 }, // 左下独立小窗
   { id: 'skills',  title: '技能',         icon: '⚙️', x: 0.375, y: 0.72, w: 0.24, h: 0.24, z: 12 }, // dev 右侧，露边角
   { id: 'sys',     title: '系统属性',     icon: '💻', x: 0.245, y: 0.76, w: 0.255, h: 0.22, z: 11 }, // 垫底，露右下
-  { id: 'caomao',  title: '草猫猫',       icon: '🐱', x: 0.755, y: 0.275, w: 0.225, h: 0.29, z: 27 }, // 右上中段
-  { id: 'gifs',    title: '表情包',       icon: '🎬', x: 0.755, y: 0.015, w: 0.225, h: 0.25, z: 23 }, // 右上角
+  { id: 'caomao',  title: '草猫猫',       icon: '🐱', x: 0.755, y: 0.015, w: 0.225, h: 0.60, z: 27 }, // 右侧长条：表情包 + 打卡
 ]
 
 /* ============ 轻量 Markdown 渲染（标题/粗体/代码/列表/链接），零依赖 ============ */
@@ -341,11 +340,31 @@ function CoolapkContent() {
   )
 }
 
-/* ============ 草猫猫：共享打卡计数器（不限次数） ============ */
+/* ============ 草猫猫：共享打卡计数 + 轮播表情包（不限次数） ============ */
 function CaomaoContent() {
   const { count, mine, loading, offline, bump, checkin } = useCaomao()
   const [hearts, setHearts] = useState([])
   const [pressed, setPressed] = useState(false)
+  const [idx, setIdx] = useState(() => Math.floor(Math.random() * GIFS.length))
+  const [auto, setAuto] = useState(true)
+  const [imgLoaded, setImgLoaded] = useState(false)
+
+  const nextGif = () => {
+    setIdx(i => {
+      if (GIFS.length <= 1) return i
+      let n = Math.floor(Math.random() * GIFS.length)
+      if (n === i) n = (n + 1) % GIFS.length
+      return n
+    })
+    setImgLoaded(false)
+  }
+
+  // 自动轮播
+  useEffect(() => {
+    if (!auto) return
+    const t = setInterval(nextGif, 7000)
+    return () => clearInterval(t)
+  }, [auto])
 
   // 每次点击：猫抖一下 + 飘出爱心（狂点时限制粒子总量）
   useEffect(() => {
@@ -357,47 +376,67 @@ function CaomaoContent() {
       id: `${id0}-${i}`, x: 15 + Math.random() * 70, d: Math.random() * 0.2,
       e: ['💜', '🐾', '💚', '✨', '🐱'][Math.floor(Math.random() * 5)],
     }))
-    setHearts(h => [...h, ...parts].slice(-24))   // 最多 24 个粒子
+    setHearts(h => [...h, ...parts].slice(-24))
     const t2 = setTimeout(() => setHearts(h => h.filter(x => !parts.find(p => p.id === x.id))), 1300)
     return () => { clearTimeout(t1); clearTimeout(t2) }
   }, [bump])
 
   const n = count ?? 0
+  const cur = GIFS[idx] || { src: '', name: '' }
+
   return (
-    <Box sx={{ position: 'relative', textAlign: 'center', pt: 1 }}>
+    <Box sx={{ position: 'relative', height: '100%', display: 'flex', flexDirection: 'column' }}>
       {/* 飘出的爱心/猫爪 */}
       {hearts.map(h => (
         <Box key={h.id} sx={{
-          position: 'absolute', left: `${h.x}%`, bottom: '58%', fontSize: 18, pointerEvents: 'none', zIndex: 5,
+          position: 'absolute', left: `${h.x}%`, bottom: '45%', fontSize: 18, pointerEvents: 'none', zIndex: 5,
           animation: `floatUp 1.4s ${h.d}s cubic-bezier(0,0,.2,1) forwards`,
         }}>{h.e}</Box>
       ))}
 
-      {/* 猫（点击有反应） */}
-      <Box sx={{
-        fontSize: 46, lineHeight: 1, mb: .2, userSelect: 'none', display: 'inline-block',
-        transform: pressed ? 'scale(1.18) rotate(-4deg)' : 'none',
-        transition: 'transform .18s cubic-bezier(.2,0,0,1)',
-        filter: pressed ? 'drop-shadow(0 6px 14px rgba(149,81,181,.45))' : 'drop-shadow(0 3px 8px rgba(149,81,181,.22))',
-        animation: pressed ? 'none' : 'catBreathe 3.2s ease-in-out infinite',
-      }}>🐱</Box>
+      {/* 猫（GIF 轮播，点击换一张） */}
+      <Box onClick={nextGif} sx={{
+        position: 'relative', flex: 1, minHeight: 110, borderRadius: 3, overflow: 'hidden',
+        bgcolor: '#f1effa', border: '1px solid #e8eaed', cursor: 'pointer',
+        display: 'flex', alignItems: 'center', justifyContent: 'center',
+        transform: pressed ? 'scale(1.03)' : 'none',
+        transition: 'transform .2s cubic-bezier(.2,0,0,1)',
+        boxShadow: pressed ? '0 8px 22px rgba(149,81,181,.28)' : 'none',
+      }}>
+        {!imgLoaded && <Typography sx={{ position: 'absolute', fontSize: 10.5, color: '#9aa0a6' }}>加载中…</Typography>}
+        <Box component="img" src={cur.src} alt={cur.name} onLoad={() => setImgLoaded(true)}
+          sx={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain',
+            opacity: imgLoaded ? 1 : 0, transition: 'opacity .25s' }} />
+        {/* 角落：暂停/继续 + 名字 */}
+        <Box onClick={e => { e.stopPropagation(); setAuto(a => !a) }}
+          sx={{ position: 'absolute', top: 4, right: 4, width: 22, height: 22, borderRadius: '50%',
+            bgcolor: 'rgba(255,255,255,.85)', display: 'flex', alignItems: 'center', justifyContent: 'center',
+            fontSize: 9, color: '#5f6368', cursor: 'pointer', boxShadow: '0 1px 3px rgba(0,0,0,.15)' }}
+          title={auto ? '暂停轮播' : '继续轮播'}>
+          {auto ? '❙❙' : '▶'}
+        </Box>
+        <Typography sx={{ position: 'absolute', bottom: 3, left: 0, right: 0, textAlign: 'center',
+          fontSize: 9, color: '#5f6368', bgcolor: 'rgba(255,255,255,.7)', py: .1 }} noWrap>
+          {cur.name}
+        </Typography>
+      </Box>
 
-      {/* 大数字 */}
-      <Box sx={{ display: 'flex', alignItems: 'baseline', justifyContent: 'center', gap: .5 }}>
+      {/* 数字 */}
+      <Box sx={{ display: 'flex', alignItems: 'baseline', justifyContent: 'center', gap: .5, mt: 1 }}>
         <Typography sx={{
-          fontSize: 34, fontWeight: 800, letterSpacing: -1.5, color: BRAND, lineHeight: 1.1,
+          fontSize: 30, fontWeight: 800, letterSpacing: -1.2, color: BRAND, lineHeight: 1.1,
           fontVariantNumeric: 'tabular-nums', transition: 'transform .18s',
           transform: pressed ? 'scale(1.1)' : 'none',
         }}>{loading ? '···' : n.toLocaleString()}</Typography>
-        <Typography sx={{ fontSize: 11, color: '#80868b', fontWeight: 600 }}>次</Typography>
+        <Typography sx={{ fontSize: 10.5, color: '#80868b', fontWeight: 600 }}>次</Typography>
       </Box>
-      <Typography sx={{ fontSize: 10, color: '#80868b', mb: 1.2 }}>被草过的总次数 · 所有访客共享</Typography>
+      <Typography sx={{ fontSize: 9.5, color: '#80868b', textAlign: 'center', mb: .8 }}>被草过的总次数 · 所有访客共享</Typography>
 
       {/* 打卡按钮 */}
-      <Button onClick={checkin} disableElevation
+      <Button onClick={checkin} disableElevation fullWidth
         sx={{
-          bgcolor: BRAND, color: '#fff', borderRadius: '24px', px: 3, py: .9, fontSize: 13.5, fontWeight: 700,
-          textTransform: 'none', boxShadow: '0 5px 16px rgba(149,81,181,.3)',
+          bgcolor: BRAND, color: '#fff', borderRadius: '22px', py: .75, fontSize: 13, fontWeight: 700,
+          textTransform: 'none', boxShadow: '0 4px 14px rgba(149,81,181,.3)', flex: 'none',
           '&:hover': { bgcolor: BRAND, filter: 'brightness(1.08)', transform: 'translateY(-1px)' },
           '&:active': { transform: 'translateY(1px) scale(.98)' },
           transition: 'transform .12s, filter .12s',
@@ -406,13 +445,11 @@ function CaomaoContent() {
       </Button>
 
       {/* 我的打卡次数 */}
-      <Box sx={{ mt: 1.2, pt: 1, borderTop: '1px dashed #e8eaed' }}>
-        <Typography sx={{ fontSize: 10.5, color: '#5f6368' }}>
+      <Box sx={{ mt: .8, pt: .7, borderTop: '1px dashed #e8eaed', flex: 'none' }}>
+        <Typography sx={{ fontSize: 9.5, color: '#5f6368', textAlign: 'center' }}>
           你已经草了 <Box component="span" sx={{ color: BRAND, fontWeight: 700 }}>{mine}</Box> 次
+          {offline && <Box component="span" sx={{ color: '#9aa0a6' }}>（离线记录中）</Box>}
         </Typography>
-        {offline && <Typography sx={{ fontSize: 9.5, color: '#9aa0a6', mt: .3 }}>
-          计数器暂时离线，本地记录中
-        </Typography>}
       </Box>
     </Box>
   )
@@ -488,7 +525,6 @@ function SysContent() {
 const CONTENT = {
   about: AboutContent, files: FilesContent, coolapk: CoolapkContent,
   dev: DevContent, skills: SkillsContent, sys: SysContent, caomao: CaomaoContent,
-  gifs: GifContent,
 }
 
 /* ============ 单个窗口 ============ */
@@ -580,74 +616,6 @@ function Window({ cfg, state, anim, onFocus, onClose, onMin, onMax, onDrag, onRe
   )
 }
 
-/* ============ 表情包：循环随机播放 GIF ============ */
-function GifContent() {
-  const [idx, setIdx] = useState(() => Math.floor(Math.random() * GIFS.length))
-  const [auto, setAuto] = useState(true)
-  const [loaded, setLoaded] = useState(false)
-
-  // 自动随机轮播（默认 7 秒一张）
-  useEffect(() => {
-    if (!auto) return
-    const t = setInterval(() => {
-      setIdx(i => {
-        if (GIFS.length <= 1) return i
-        let n = Math.floor(Math.random() * GIFS.length)
-        if (n === i) n = (n + 1) % GIFS.length
-        return n
-      })
-      setLoaded(false)
-    }, 7000)
-    return () => clearInterval(t)
-  }, [auto])
-
-  const next = () => {
-    setIdx(i => {
-      if (GIFS.length <= 1) return i
-      let n = Math.floor(Math.random() * GIFS.length)
-      if (n === i) n = (n + 1) % GIFS.length
-      return n
-    })
-    setLoaded(false)
-  }
-
-  const cur = GIFS[idx]
-  return (
-    <Box sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
-      {/* 图区：点击换一张 */}
-      <Box onClick={next} sx={{ flex: 1, minHeight: 0, borderRadius: 3, overflow: 'hidden',
-        bgcolor: '#f1effa', display: 'flex', alignItems: 'center', justifyContent: 'center',
-        cursor: 'pointer', position: 'relative', border: '1px solid #e8eaed' }}>
-        {!loaded && <Typography sx={{ position: 'absolute', fontSize: 11, color: '#9aa0a6' }}>加载中…</Typography>}
-        <Box component="img" src={cur.src} alt={cur.name} onLoad={() => setLoaded(true)}
-          sx={{ width: '100%', height: '100%', objectFit: 'contain', opacity: loaded ? 1 : 0,
-            transition: 'opacity .25s', display: 'block' }} />
-      </Box>
-
-      {/* 名字 + 控制 */}
-      <Box sx={{ flex: 'none', pt: 1.2 }}>
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: .6 }}>
-          <Typography sx={{ fontSize: 12, fontWeight: 700, color: '#202124', flex: 1, minWidth: 0 }} noWrap>
-            {cur.name}
-          </Typography>
-          <Typography sx={{ fontSize: 10, color: '#9aa0a6', flexShrink: 0 }}>{idx + 1}/{GIFS.length}</Typography>
-        </Box>
-        <Box sx={{ display: 'flex', gap: .8, mt: .8 }}>
-          <Button size="small" fullWidth onClick={next}
-            sx={{ bgcolor: BRAND, color: '#fff', borderRadius: 3, textTransform: 'none', fontWeight: 700, fontSize: 11,
-              '&:hover': { bgcolor: BRAND, filter: 'brightness(1.08)' } }}>
-            换一张
-          </Button>
-          <Button size="small" variant="outlined" onClick={() => setAuto(a => !a)}
-            sx={{ borderRadius: 3, textTransform: 'none', fontSize: 11, minWidth: 64, borderColor: BRAND, color: BRAND }}>
-            {auto ? '暂停' : '轮播'}
-          </Button>
-        </Box>
-      </Box>
-    </Box>
-  )
-}
-
 /* ============ 移动端：手机桌面（与桌面窗口系统完全分开） ============ */
 const APP_TINT = {
   about:   'linear-gradient(145deg,#8b6aec,#5b3fd6)',
@@ -657,7 +625,6 @@ const APP_TINT = {
   skills:  'linear-gradient(145deg,#ff8a80,#e53935)',
   sys:     'linear-gradient(145deg,#90a4ae,#546e7a)',
   caomao:  'linear-gradient(145deg,#ffa6c9,#e8619a)',
-  gifs:    'linear-gradient(145deg,#7fd8f7,#0d8ecf)',
 }
 
 function MobileShell({ liveGH }) {
