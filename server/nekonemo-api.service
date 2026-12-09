@@ -1,0 +1,22 @@
+[Unit]
+Description=NekoNemo API (caomao counter + coolapk live proxy)
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/caomao
+Environment=API_HOST=127.0.0.1
+Environment=API_PORT=8787
+Environment=CAOMAO_DATA=/opt/caomao/counts.json
+Environment=COOLAPK_CACHE=/opt/caomao/coolapk-cache.json
+Environment=COOLAPK_TTL=300
+Environment=COOLAPK_UID=22631148
+ExecStart=/usr/bin/python3 /opt/caomao/nekonemo_api.py
+Restart=always
+RestartSec=3
+User=root
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,93 @@
+* { box-sizing: border-box; }
+html, body, #root { height: 100%; margin: 0; }
+html, body { overflow-x: hidden; max-width: 100vw; }
+body {
+  background: #1b2a3a url('/wallpaper.jpg') center center / cover no-repeat fixed;
+  font-family: "Google Sans", "Segoe UI", "PingFang SC", "Microsoft YaHei", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.os-desktop { background: transparent; }
+
+/* ===== ChromeOS 动画曲线（据 ash/wm/window_animations.cc）
+   show 200ms EASE_IN · hide/minimize 200ms EASE_IN_OUT · bounds 300ms EASE_OUT
+   gfx::Tween EASE_IN≈(.4,0,1,1) EASE_OUT≈(0,0,.2,1) EASE_IN_OUT≈(.4,0,.2,1) ===== */
+:root {
+  --cos-ease-in: cubic-bezier(.4, 0, 1, 1);
+  --cos-ease-out: cubic-bezier(0, 0, .2, 1);
+  --cos-ease-inout: cubic-bezier(.4, 0, .2, 1);
+  --cos-emphasized: cubic-bezier(.2, 0, 0, 1);
+}
+
+/* 窗口打开：source show = 200ms ease-in，缩放 + 淡入 */
+@keyframes winIn {
+  from { transform: scale(.92) translateY(12px); opacity: 0; filter: blur(4px); }
+  to   { transform: scale(1) translateY(0); opacity: 1; filter: blur(0); }
+}
+/* 窗口关闭：hide = 200ms ease-in-out */
+@keyframes winOut {
+  from { transform: scale(1); opacity: 1; }
+  to   { transform: scale(.9) translateY(8px); opacity: 0; }
+}
+/* 最小化：向 shelf 方向缩没（ChromeOS minimize 200ms） */
+@keyframes winMinimize {
+  from { transform: scale(1); opacity: 1; }
+  to   { transform: scale(.2) translateY(60%); opacity: 0; }
+}
+
+.win-opening { animation: winIn .2s var(--cos-ease-in) both; }
+.win-closing { animation: winOut .2s var(--cos-ease-inout) both; }
+.win-minimizing { animation: winMinimize .2s var(--cos-ease-inout) both; }
+
+/* hotseat 图标 hover 上浮 + 回弹（EASE_OUT） */
+.cos-app-icon { transition: transform .18s var(--cos-ease-out); }
+.cos-app-icon:hover { transform: translateY(-12px) scale(1.06); }
+
+/* 窗口正文滚动条细化 */
+.os-window ::-webkit-scrollbar { width: 8px; height: 8px; }
+.os-window ::-webkit-scrollbar-thumb { background: #dadce0; border-radius: 4px; }
+.os-window ::-webkit-scrollbar-thumb:hover { background: #bdc1c6; }
+
+/* 药丸导航选中项滑动高亮 */
+.nav-pill { transition: background .2s var(--cos-ease-out), color .2s var(--cos-ease-out); }
+
+/* 实时数据加载脉冲 */
+@keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .35; } }
+
+/* 草猫猫：爱心飘升 */
+@keyframes floatUp {
+  0%   { transform: translateY(0) scale(.7); opacity: 0; }
+  20%  { opacity: 1; }
+  100% { transform: translateY(-90px) scale(1.15); opacity: 0; }
+}
+/* 草猫猫：猫咪呼吸 */
+@keyframes catBreathe {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50%      { transform: translateY(-3px) scale(1.03); }
+}
+
+/* 移动端：全屏 app 打开/关闭（iOS 式） */
+@keyframes mobileAppIn {
+  0%   { transform: scale(.88); opacity: 0; border-radius: 18px; }
+  100% { transform: scale(1);   opacity: 1; border-radius: 0; }
+}
+@keyframes mobileAppOut {
+  0%   { transform: scale(1);   opacity: 1; border-radius: 0; }
+  100% { transform: scale(.88); opacity: 0; border-radius: 18px; }
+}
+
+/* 移动端：文件管理器改上下布局 */
+@media (max-width: 820px) {
+  .m-files-2col { flex-direction: column !important; }
+  .m-files-2col > :first-child {
+    width: 100% !important; max-height: 190px;
+    border-right: none !important; padding-right: 0 !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+@media (max-width: 760px) {
+  .os-desktop { top: 0 !important; bottom: 64px !important; }
+}

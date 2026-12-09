@@ -1,0 +1,20 @@
+# deps & build
+node_modules/
+dist/
+.npm-cache/
+.tmp/
+
+# editor / os
+.DS_Store
+Thumbs.db
+*.log
+
+# runtime data (not source)
+server/counts.json
+server/coolapk-cache.json
+counts.json
+coolapk-cache.json
+
+# wallpaper pack is not distributed (third-party art / large binaries)
+public/gifs/*
+!public/gifs/README.md
