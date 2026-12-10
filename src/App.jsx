@@ -651,8 +651,9 @@ function MobileShell({ liveGH }) {
   const gridApps = WINDOWS
   const dockApps = WINDOWS.filter(w => dockIds.includes(w.id))
 
-  // 手机端图标：统一 MD3 线性图标 + 渐变底
-  const Icon = ({ id, size = 58 }) => <AppIcon id={id} size={size} radius={size * 0.27} />
+  // 手机端图标：主屏彩色渐变底，Dock 单色简约
+  const Icon = ({ id, size = 58, mono = false }) =>
+    <AppIcon id={id} size={size} radius={size * 0.27} mono={mono} />
 
   const cfg = openId ? WINDOWS.find(w => w.id === openId) : null
 
@@ -702,7 +703,7 @@ function MobileShell({ liveGH }) {
         border: '1px solid rgba(255,255,255,.32)', boxShadow: '0 10px 34px rgba(0,0,0,.35)' }}>
         {dockApps.map(a => (
           <Box key={a.id} onClick={() => openApp(a.id)} sx={{ cursor: 'pointer', transition: 'transform .15s', '&:active': { transform: 'scale(.88)' } }}>
-            <Icon id={a.id} size={52} />
+            <Icon id={a.id} size={52} mono />
           </Box>
         ))}
       </Box>
@@ -930,7 +931,7 @@ function AppInner({ liveGH }) {
             return <Tooltip title={c.title} key={c.id}>
               <Box className="cos-app-icon" onClick={() => toggle(c.id)} sx={{ position: 'relative', width: 48, height: 52, cursor: 'pointer',
                 display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                <AppIcon id={c.id} size={44} />
+                <AppIcon id={c.id} size={44} mono />
                 <Box sx={{ position: 'absolute', bottom: 1, height: 2, borderRadius: 2,
                   width: active ? 12 : 6, bgcolor: active ? '#3c4043' : '#9aa0a6',
                   opacity: running ? 1 : 0, transition: 'width .25s, background .25s' }} />

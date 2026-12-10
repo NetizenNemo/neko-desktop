@@ -9,7 +9,13 @@ import MemoryOutlined from '@mui/icons-material/MemoryOutlined'
 import PetsOutlined from '@mui/icons-material/PetsOutlined'
 import AppsOutlined from '@mui/icons-material/AppsOutlined'
 
-/* Material Design 官方线性图标 + 语义色渐变底（统一风格） */
+/* Material Design 官方线性图标 */
+
+// 单色图标配色（用于桌面 Shelf / 手机 Dock：统一墨灰，不高亮）
+export const MONO = {
+  fg: '#3c4043',          // 图标描边色
+  bg: 'rgba(255,255,255,.75)', // 图标底
+}
 
 const TINT = {
   about:   ['#8f74ee', '#5b3fd6'],
@@ -31,20 +37,26 @@ const GLYPH = {
   caomao:  PetsOutlined,
 }
 
-/** 统一 app 图标：渐变圆角底 + 白色 MD3 线性图标 */
-export function AppIcon({ id, size = 44, radius }) {
+/**
+ * 统一 app 图标。
+ *   mono=false（默认）：彩色渐变底 + 白色图标 —— 用于主屏 / 启动器
+ *   mono=true：单色墨灰图标 + 白色底 —— 用于底部 Shelf / Dock，简约统一
+ */
+export function AppIcon({ id, size = 44, radius, mono = false }) {
   const [c1, c2] = TINT[id] || ['#9aa0a6', '#5f6368']
   const Glyph = GLYPH[id] || AppsOutlined
   return (
     <Box sx={{
       width: size, height: size,
       borderRadius: radius != null ? radius : size * 0.28,
-      background: `linear-gradient(150deg, ${c1}, ${c2})`,
+      background: mono ? MONO.bg : `linear-gradient(150deg, ${c1}, ${c2})`,
       display: 'flex', alignItems: 'center', justifyContent: 'center',
-      boxShadow: '0 2px 8px rgba(28,18,58,.28), inset 0 1px 0 rgba(255,255,255,.28)',
+      boxShadow: mono
+        ? '0 1px 3px rgba(0,0,0,.12)'
+        : '0 2px 8px rgba(28,18,58,.28), inset 0 1px 0 rgba(255,255,255,.28)',
       flex: 'none',
     }}>
-      <Glyph sx={{ fontSize: size * 0.55, color: '#fff' }} />
+      <Glyph sx={{ fontSize: size * 0.55, color: mono ? MONO.fg : '#fff' }} />
     </Box>
   )
 }
